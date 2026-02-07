@@ -39,7 +39,7 @@ def health_check():
     }), 200
 
 
-@tashkeel_bp.route('/tashkeel', methods=['POST'])
+@tashkeel_bp.route('/tashkeel', methods=['POST', 'OPTIONS'])
 def add_tashkeel():
     """
     Add tashkeel (diacritics) to Arabic text
@@ -58,6 +58,14 @@ def add_tashkeel():
         "length": 25
     }
     """
+    # Handle preflight OPTIONS request
+    if request.method == 'OPTIONS':
+        response = jsonify({'status': 'ok'})
+        response.headers.add('Access-Control-Allow-Origin', '*')
+        response.headers.add('Access-Control-Allow-Headers', 'Content-Type, Authorization, Accept, Origin, X-Requested-With')
+        response.headers.add('Access-Control-Allow-Methods', 'POST, OPTIONS')
+        return response, 200
+    
     # Validate content type
     if not request.is_json:
         return jsonify({
